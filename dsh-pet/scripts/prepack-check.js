@@ -150,6 +150,28 @@ const exportsPlugin =
   /exports\.(apply|inject|name)/.test(client) || /module\.exports\s*=\s*\{[^}]*apply[^}]*inject[^}]*name/.test(client);
 exportsPlugin ? ok('client exports apply/inject/name') : fail('client.js missing apply/inject/name exports');
 
+// ---- 4b. client bundle 的注册 id 必须等于包名 ----
+// DSH 的 ClientModuleSystem 用 manifest 的包名当 `factories` 的键，load 完检查
+// `factories.has(id)`；id 不一致就判「loaded without registering」，随后**再执行一遍**
+// 同一个 bundle，第二次 register 抛 duplicate factory registration → 整个客户端插件
+// 加载失败，overlay 与设置页插槽全都不注册（页面无宠物、控制台只有那句 duplicate）。
+// 这是个只在运行时才暴露、打包与类型检查全都通过的坑：上游内部标识是 dsh-pet，
+// 一旦有人「顺手」把它写回 id，本包就必须在这里拦下。
+// 同时要求包里有 dsh.client —— 没有它 DSH 不会把这个包当浏览器插件，本条无从谈起。
+const declaredName = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).name;
+const idMatch = client.match(/__ModuleLoader__\.load\(\s*\{\s*id:\s*["'`]([^"'`]+)["'`]/);
+if (idMatch === null) {
+  fail('client.js: could not find __ModuleLoader__.load({ id })');
+} else if (idMatch[1] !== declaredName) {
+  fail(
+    `client.js registers id "${idMatch[1]}" but package name is "${declaredName}" — ` +
+      'the id must equal the package name, or DSH reports "loaded without registering" ' +
+      'and then "duplicate factory registration", and the whole client plugin fails to load',
+  );
+} else {
+  ok(`client bundle id matches package name (${declaredName})`);
+}
+
 // ---- 5. package.json 必须声明 bundle + client ----
 const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
 if (pkg.dsh?.bundle?.patch) ok('dsh.bundle.patch declared');
