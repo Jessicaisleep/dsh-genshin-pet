@@ -166,6 +166,7 @@ import {
   wantedTags,
 } from './memory-retrieval';
 import { looksLikeRecall, parseTimeRange } from './memory-time';
+import { resolveDesktopSiteUrl } from './site-url';
 import {
   decideBroadcast,
   decideBubbleClear,
@@ -2603,7 +2604,11 @@ export function apply(ctx: any): void {
     // 签名 Cookie，其余请求一律 401 —— 默认浏览器没有该 authority 的 Cookie 时必然打不开（#87）。
     // 令牌等价登录态：只经子进程环境变量递到 helper 内存，不落盘、不进日志；authority 必须保持
     // 127.0.0.1（与 localhost 算两套 Cookie），故这里传 origin 而不是另拼地址。
-    const siteUrl = ctx.connection.authenticatedUrl(origin);
+    // DSH 0.2.2-rc.2 起 Connection 移除了 `authenticatedUrl`（登录态改由
+    // `@deepseek-ai/dsh-host-authentication-token` 经 `webserver/entry-url` 提供），
+    // 这里统一交给 resolveDesktopSiteUrl 兼容两条来源：旧方法在就用旧方法，
+    // 缺失时同步收集入口事件。详见 ./site-url.ts 头部。
+    const siteUrl = resolveDesktopSiteUrl(ctx, origin);
     // 桌面渲染端也从同一份 handlePetRoute 拿成品配置（每只宠物一个局部小窗口；经管道，不走 HTTP——
     // DSH Desktop 2.0.3+ 会拦插件自拉进程的裸 HTTP 请求，浏览器访问闸门只放行带令牌的请求）
     const configUrl = `${origin}${ROUTE_PREFIX}/config`;
