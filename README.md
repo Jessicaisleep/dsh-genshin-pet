@@ -1,10 +1,14 @@
-# dsh-genshin-pet 🐾
+# 原神桌宠 · DeepSeek Harness 插件
 
-> **两只原神同人桌宠：哥伦比娅（Columbina）与纳西妲（Nahida）。**
-> 她们会赖在 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 的桌面上发呆、打瞌睡、被你拎起来晃，
-> 也会跟着你敲代码的节奏碎碎念；闲下来乐意陪你聊两句，还记得你上次说过的话。
->
-> 代码基于 [PC2005-cloud/dsh-pet](https://github.com/PC2005-cloud/dsh-pet)（MIT）派生，**角色素材不在 MIT 授权范围内**，详见 [LICENSE](./LICENSE)。
+**哥伦比娅和纳西妲，两只桌宠各有 22 段透明动画。** 她们能在 DSH 界面和桌面小窗里跟随工作状态切换动作，也能陪你聊天。
+
+[下载 DSH 插件包](https://github.com/Jessicaisleep/dsh-genshin-pet/releases/latest/download/dsh-genshin-pet-0.4.5.tgz) · [下载安卓 APP](https://github.com/Jessicaisleep/dsh-genshin-pet/releases/latest/download/dsh-pet-mobile-debug.apk) · [版本和校验值](https://github.com/Jessicaisleep/dsh-genshin-pet/releases/latest)
+
+**安卓 APP** 与 [Windows 独立版](https://github.com/Jessicaisleep/columbina-pet) 共用同一份安装包。插件的桌面小窗仍由 DSH 驱动，插件包本身不提供独立版的手机配对入口。要用手机接着聊，请在带有“手机连接”设置的电脑端生成配对码。[安卓安装和配对说明](apk/README.md)
+
+想脱离 DSH 运行，或想多一只蓝毛小女仆？请下载 [Windows 三只独立版](https://github.com/Jessicaisleep/columbina-pet/releases/latest)。
+
+代码基于 [PC2005-cloud/dsh-pet](https://github.com/PC2005-cloud/dsh-pet) 开发。角色素材不在 MIT 许可范围内，详见 [LICENSE](LICENSE)。
 
 <p align="center">
   <a href="https://github.com/Jessicaisleep/dsh-genshin-pet"><img alt="repo" src="https://img.shields.io/badge/repo-dsh--genshin--pet-8A2BE2"></a>
@@ -55,9 +59,9 @@ dsh --version   # 验证 dsh 命令可用
 dsh plugin --profile web add dsh-genshin-pet
 ```
 
-装完**重开桌面应用**（`dsh web` 用户则重启 `dsh web`）才生效——运行中的进程持有内存里的旧插件。宠物出现在界面右上角（默认配置角落，可在设置页修改）。
+装完**重开桌面应用**（`dsh web` 用户则重启 `dsh web`）才生效——运行中的进程持有内存里的旧插件。默认情况下，哥伦比娅在右上角，纳西妲在右下角，可在设置页调整。
 
-> **兼容性**：本插件当前在 dsh **`0.2.1-rc.2`** 下开发并测试（`dsh --version` 可查看你的版本）。建议使用相同版本；其他版本如遇问题欢迎反馈。
+> 插件 0.4.5 声明的 DSH 版本范围为 `>=0.2.0-rc.1 <0.4.0-0`。已列出的兼容版本见 [package.json](dsh-pet/package.json)。
 
 ### 从源码安装（clone 本仓库后）
 
@@ -97,8 +101,8 @@ dsh plugin --profile web add file:D:/path/to/dsh-genshin-pet/dsh-pet
    ```
 
    这一步在**后台**进行，浏览器里的宠物照常可用；要等多久取决于网速（几十秒到几分钟），期间不用管它。
-3. **桌面端随后出现。** 解压完自动拉起桌面 Helper，同一只宠物以透明窗形式落到桌面上——**此时屏幕上一共两只**：浏览器里一只、桌面上那只，共用同一份配置与同一套动画。
-4. **想只留一只。** 两条路都行，改完即时生效：
+3. **桌面端随后出现。** 解压完自动拉起桌面 Helper，每个启用了桌面显示的角色都会拥有一个透明小窗。同一角色在网页和桌面共享配置与动画。
+4. **只想在一处显示。** 两条路都行，改完即时生效：
    - **设置页**：选中该宠物 →「显示位置」下拉框 → 仅浏览器 / 仅桌面 / 两者都显示 / 都不显示；
    - **宠物右键**：菜单里的「显示位置」子菜单 → 仅网页 / 仅桌面 / 两者 / 都不（不用回设置页）。
 
@@ -160,26 +164,14 @@ dsh plugin --profile web add file:D:/path/to/dsh-genshin-pet/dsh-pet
 - 桌面端数据走独立进程管道，不依赖 DSH 的 HTTP 路由，不受 web 访问闸门影响
 - 本地调试：`cd dsh-pet && npm run start:desktop -- http://127.0.0.1:3080/dsh-pet-7340/config`（无宿主时自动回落 HTTP 路径）
 
-## 🧍 两种形态：纯插件 / 纯独立（2026-10-27 起彻底分开）
+## 选择电脑端
 
-**同一份源码，两个互不包含的发布物。** 从上游 0.3.9 起「插件的副产物也能当独立版跑」这条路已封掉（本包的版本线从 `0.1.0` 起，与上游各自独立）：
-
-| | 插件形态 | 独立形态 |
+| 版本 | 预置角色 | 启动方式 |
 | --- | --- | --- |
-| 装法 | `dsh plugin add dsh-genshin-pet`（或插件管理页填 `dsh-genshin-pet`） | 下载 zip，双击 `Start-Pet.vbs` |
-| 跑在哪 | DSH 里（浏览器 overlay + 可选桌面小窗） | 自己的 Electron 进程，不依赖 DSH |
-| 发布物 | npm 包，**只含插件半边** | `dist-app\win-unpacked` 打的绿色包 |
-| 数据目录 | `$DSH_HOME/dsh-pet/` | `<程序目录>\data\dsh-pet/` |
-| 人设 / 记忆 / 上下文 | 各自独立，**不互通**（要复用就手动拷 `pet/` 与 `memory.json`） | 同左 |
+| 本仓库的 DSH 插件 | 哥伦比娅、纳西妲 | 安装 `dsh-genshin-pet` 后重启 DSH |
+| [Windows 独立版](https://github.com/Jessicaisleep/columbina-pet) | 蓝毛小女仆、哥伦比娅、纳西妲 | 解压 ZIP 后双击 `Start-Pet.vbs` |
 
-**两种形态不能同时运行。** 它们各有自己的桌面窗口与托盘，同时跑会出现两只宠叠在一起、
-两个一模一样的托盘图标。启动时会检查 `%APPDATA%\dsh-pet\running-form.json`，
-发现另一个形态在跑就弹一句「XX 正在运行，本次启动已取消」然后正常退出
-（实现见 `runtime/electron-helper/form-lock.js`）。想换形态：先从托盘退出当前那只。
-
-> 上游早期版本（≤0.3.8）的 `dsh-pet-standalone` CLI（`npm i -g dsh-pet && dsh-pet-standalone`）
-> **已移除**：那是「用插件包跑独立形态」的旧路，与两形态分离相悖。独立形态现在只以
-> Electron 应用分发，功能更完整（有窗口、托盘、拖拽，而不是只开一个 HTTP 服务）。
+切换版本前先从托盘退出正在运行的桌宠。两边分别保存电脑端设置和对话记录。
 
 ## ⚙️ 余额展示（Balance）
 
